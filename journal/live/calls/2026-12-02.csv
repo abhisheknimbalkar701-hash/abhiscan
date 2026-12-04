@@ -1,0 +1,28 @@
+date,mode,symbol,sector,side,first_time,asof_time,setups,confluence,conflict,score,entry,sl,t1,status,r,paper_status,paper_reason
+2026-12-02,live,BHARTIARTL,Telecommunication,SELL,09:35,10:25,ORB+VWAP+FLAG,3,0,99,2070.1,2084.1,2049.1,T1,1.5,BLOCK,3 trades already open
+2026-12-02,live,BAJAJFINSV,Financial Services,SELL,09:30,10:20,ORB+VWAP+FLAG,3,0,91,1827.4,1841.2,1806.7,T1,1.5,BLOCK,3 trades already open
+2026-12-02,live,IOC,Oil Gas & Consumable Fuels,SELL,09:35,09:35,ORB,1,0,86,141.0,142.29,139.06,EOD,-0.11,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,DIVISLAB,Healthcare,BUY,09:30,10:05,ORB+PDH+VWAP,3,0,84,12199.0,12076.0,12383.5,T1,1.5,TAKEN,
+2026-12-02,live,BAJAJHLDNG,Financial Services,SELL,09:40,10:05,ORB+PDH+FLAG,3,0,83,12528.0,12613.5,12399.75,T1,1.5,BLOCK,3 trades already open
+2026-12-02,live,IOC,Oil Gas & Consumable Fuels,SELL,13:35,13:35,FLAG,1,0,83,140.97,141.18,140.65,SL,-1.0,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,POWERINDIA,Capital Goods,SELL,09:35,10:05,ORB+VWAP+FLAG,3,0,81,32855.0,33242.5,32273.75,T1,1.5,TAKEN,
+2026-12-02,live,ADANIPORTS,Services,BUY,09:40,10:25,ORB+PDH+VWAP,3,0,79,1889.6,1871.8,1916.3,T1,1.5,TAKEN,
+2026-12-02,live,DMART,Consumer Services,SELL,09:25,10:05,PDH+ORB+FLAG,3,0,77,3545.5,3580.0,3493.75,EOD,-0.28,BLOCK,3 trades already open
+2026-12-02,live,ICICIBANK,Financial Services,SELL,10:35,10:45,VWAP+ORB,2,0,77,1637.2,1646.4,1623.4,SL,-1.0,BLOCK,3 trades already open
+2026-12-02,live,ADANIPOWER,Power,SELL,11:45,12:45,FLAG+VWAP,2,0,76,197.2,198.87,194.69,EOD,-0.76,SKIP,Risk Guard: Room to next level 1.1R (min 1.5R)
+2026-12-02,live,ADANIPOWER,Power,SELL,10:00,10:45,ORB+PDH,2,0,71,200.49,202.15,198.0,T1,1.5,BLOCK,3 trades already open
+2026-12-02,live,IOC,Oil Gas & Consumable Fuels,SELL,10:50,10:50,VWAP,1,0,71,140.85,141.28,140.2,SL,-1.0,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,IRFC,Financial Services,SELL,09:35,09:35,ORB,1,0,71,81.39,81.96,80.54,T1,1.5,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,DIVISLAB,Healthcare,BUY,10:55,10:55,FLAG,1,0,70,12284.0,12240.0,12350.0,T1,1.5,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,GODREJCP,Fast Moving Consumer Goods,SELL,11:05,11:05,VWAP,1,0,70,915.0,916.37,912.94,SL,-1.0,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,ASIANPAINT,Consumer Durables,BUY,12:40,13:20,ORB+FLAG,2,0,69,2558.6,2533.8,2595.8,EOD,0.61,SKIP,Score 69 < 70
+2026-12-02,live,HYUNDAI,Automobile and Auto Components,SELL,11:45,11:45,PDH,1,0,69,1964.1,1969.6,1955.85,T1,1.5,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,DMART,Consumer Services,SELL,11:00,11:00,VWAP,1,0,66,3521.6,3527.77,3512.34,T1,1.5,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,HYUNDAI,Automobile and Auto Components,SELL,10:35,11:05,ORB+FLAG,2,0,62,1975.7,1997.1,1943.6,EOD,0.83,SKIP,Score 62 < 70
+2026-12-02,live,IRFC,Financial Services,SELL,11:15,11:15,FLAG,1,0,60,80.65,80.88,80.31,T1,1.5,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,HDFCLIFE,Financial Services,BUY,09:45,09:45,VWAP,1,0,58,587.3,586.19,588.96,SL,-1.0,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,ICICIBANK,Financial Services,SELL,09:25,09:25,PDH,1,0,57,1639.2,1643.8,1632.3,SL,-1.0,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,ICICIBANK,Financial Services,BUY,12:40,13:15,ORB+FLAG,2,0,56,1648.0,1636.0,1666.0,EOD,0.17,SKIP,Score 56 < 70
+2026-12-02,live,HINDZINC,Metals & Mining,SELL,10:20,10:20,PDH,1,1,49,537.25,538.65,535.15,SL,-1.0,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,HINDZINC,Metals & Mining,BUY,09:45,09:45,ORB,1,0,43,540.15,535.75,546.75,EOD,1.01,SKIP,Setups 1/2 (rule needs 2)
+2026-12-02,live,GODREJCP,Fast Moving Consumer Goods,BUY,14:20,14:20,ORB,1,0,42,923.8,915.25,936.62,EOD,1.19,SKIP,Setups 1/2 (rule needs 2)

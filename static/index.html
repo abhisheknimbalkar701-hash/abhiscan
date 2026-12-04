@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indra NSE Scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l7 7-7 7-7-7z%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-grid"></div><div class="aurora"><i></i><i></i><i></i></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><span></span></div>
+    <div><b>INDRA <i>NSE</i></b><small>scanner · paper trading · no orders</small></div>
+  </div>
+  <div class="tickers" id="tickers"></div>
+  <div class="pulse" id="pulse" title="Advance / Decline"></div>
+  <div class="status">
+    <button class="badge src" id="srcbadge" title="Data source">…</button>
+    <button class="badge risk" id="riskbadge" title="Risk per trade (change in Setup)">RISK …</button>
+    <span class="badge" id="market">…</span>
+    <span class="meta" id="datatime">Data —</span>
+    <button class="btn glow" id="rescan" title="Scan now">↻ Scan</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="cc"><span>◈</span> Command Center</button>
+  <button class="tab" data-tab="opt"><span>◆</span> Options Desk</button>
+  <button class="tab" data-tab="desk"><span>◧</span> Paper Desk</button>
+  <button class="tab" data-tab="lab"><span>◭</span> Performance Lab</button>
+  <button class="tab" data-tab="cal"><span>▦</span> Calendar</button>
+  <button class="tab" data-tab="pre"><span>◔</span> Pre-market</button>
+  <button class="tab" data-tab="setup"><span>⚙</span> Setup</button>
+  <span class="spacer"></span>
+  <span class="chip-bf" id="bfchip"></span>
+  <span class="meta" id="scaninfo"></span>
+</nav>
+
+<main>
+  <!-- ============ COMMAND CENTER (stocks) ============ -->
+  <section class="view active" id="view-cc">
+    <aside class="feed glass">
+      <div class="feed-h">
+        <div class="seg" id="f-side"><button data-v="0" class="on">All</button><button data-v="1">BUY</button><button data-v="-1">SELL</button></div>
+        <div class="toggles">
+          <button class="tg" data-k="pass" title="Risk Guard PASS only">PASS</button>
+          <button class="tg" data-k="fresh" title="Last 15 minutes">FRESH</button>
+          <button class="tg" data-k="conf" title="Meets the setup rule">RULE ✓</button>
+          <button class="tg" data-k="paper" title="Paper traded">PAPER</button>
+        </div>
+        <div class="rq"><span>Stock rule</span><div class="rule mini" id="f-rule"></div></div>
+        <label class="range"><span>Min score <b id="f-score-v">60</b></span><input type="range" id="f-score" min="0" max="100" step="5" value="60"></label>
+        <div class="feed-count"><b id="count">0</b> calls <span class="meta" id="feedmeta"></span></div>
+      </div>
+      <div class="cards" id="cards"><div class="empty">Scanning…</div></div>
+    </aside>
+    <div class="ccmid">
+      <div class="glass pospanel">
+        <div class="panel-h"><h2>Paper positions · Stocks</h2><span class="meta" id="sp-meta"></span></div>
+        <div class="pnlbig" id="sp-pnl"></div>
+        <div class="tablewrap pos-scroll"><table class="grid"><thead><tr><th>Stock</th><th>Call</th><th class="num">Entry</th><th class="num">LTP / exits</th>
+          <th class="num">SL / T1 / T2</th><th class="num">Qty</th><th class="num">P&amp;L ₹</th><th>Status</th></tr></thead><tbody id="sp-pos"></tbody></table>
+          <div class="empty" id="sp-empty" hidden>No stock paper trades yet today</div></div>
+      </div>
+      <div class="stage glass" id="stage"><div class="empty big">◈ Pick a call on the left</div></div>
+    </div>
+    <aside class="side" id="side"></aside>
+  </section>
+
+  <!-- ============ OPTIONS DESK ============ -->
+  <section class="view" id="view-opt">
+    <div class="optgrid">
+      <aside class="col">
+        <div class="glass box">
+          <h3>Index</h3>
+          <div class="seg" id="o-idx" style="width:100%"><button data-v="NIFTY" class="on">NIFTY</button><button data-v="BANKNIFTY">BANK NIFTY</button></div>
+          <span class="lbl">Options rule: trade when X of N agree</span>
+          <div class="rule" id="o-rule"></div>
+          <p class="hint" id="o-rule-hint"></p>
+          <span class="lbl">Setups that count</span>
+          <div class="toggles" id="o-setups"></div>
+          <p class="note">Options rule only. Stocks have their own rule (Command Center / Setup tab).</p>
+        </div>
+        <div class="glass box">
+          <h3>Contract &amp; Exits</h3>
+          <div class="kvl" id="o-kv"></div>
+        </div>
+      </aside>
+
+      <div class="col">
+        <div class="glass">
+          <div class="idx-h">
+            <div><h2 id="o-name">NIFTY 50</h2><div class="sub" id="o-sub">…</div></div>
+            <div class="px" id="o-px">—</div>
+          </div>
+          <div class="flow" id="o-flow"></div>
+          <div class="chart" id="o-chart" style="margin:0 14px"><div class="empty">Loading index chart…</div></div>
+          <div class="legend" style="padding:8px 16px 14px">
+            <span><i style="background:var(--amber)"></i>VWAP</span><span><i style="background:var(--faint)"></i>PDH/PDL · ORH/ORL</span>
+            <span>◆ setup</span><span>● paper entry / T1</span><span><i style="background:var(--down)"></i>index SL</span>
+          </div>
+        </div>
+        <div class="glass panel">
+          <div class="panel-h"><h2>Paper positions · <span id="o-pos-title">NIFTY 50</span></h2><span class="meta" id="o-pos-meta"></span></div>
+          <div class="opt-kpis" id="o-pnl"></div>
+          <div class="tablewrap"><table class="grid"><thead><tr>
+            <th>CONTRACT</th><th>CALL</th><th class="num">ENTRY</th><th class="num">LTP / EXITS</th>
+            <th class="num">PREM SL / T1 / T2</th><th class="num">INDEX SL / T1 / T2</th><th class="num">QTY</th><th class="num">P&amp;L ₹</th><th>STATUS</th>
+          </tr></thead><tbody id="o-pos"></tbody></table></div>
+          <div class="empty" id="o-pos-empty" hidden></div>
+        </div>
+      </div>
+
+      <aside class="col">
+        <div class="glass box">
+          <h3>Rule comparison <span>today, this index</span></h3>
+          <table class="mini"><thead><tr><th>RULE</th><th class="num">TRADES</th><th class="num">ENTRY TIME</th><th class="num">P&amp;L ₹</th></tr></thead><tbody id="o-cmp"></tbody></table>
+          <p class="note">Rule 1 = more trades, earlier entry, more false signals. Rule 3-4 = fewer trades, later entry (premium already moved), but more confirmation. See Performance Lab → Options for 60 days.</p>
+        </div>
+        <div class="glass box">
+          <h3>Option chain <span id="o-oc-meta"></span></h3>
+          <div class="tablewrap"><table class="mini oc"><thead><tr><th>CE Δ</th><th class="num">CE</th><th style="text-align:center">STRIKE</th><th class="num">PE</th></tr></thead><tbody id="o-oc"></tbody></table></div>
+          <div class="kvl" style="margin-top:10px" id="o-oc-kv"></div>
+          <div class="warn" id="o-est" style="margin-top:10px" hidden></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ PAPER DESK ============ -->
+  <section class="view" id="view-desk">
+    <div class="desk">
+      <div class="kpis" id="desk-kpis"></div>
+      <div class="glass panel">
+        <div class="panel-h"><h2>Today's stock paper trades</h2><span class="meta" id="desk-meta"></span></div>
+        <div class="tablewrap"><table class="grid" id="desk-table"><thead><tr>
+          <th>STOCK</th><th>CALL</th><th class="num">SCORE</th><th class="num">ENTRY</th><th class="num">SL</th>
+          <th class="num">T1 / T2</th><th class="num">QTY</th><th>EXIT</th><th class="num">CHARGES</th>
+          <th class="num">NET ₹</th><th class="num">R</th><th>RESULT</th>
+        </tr></thead><tbody></tbody></table></div>
+        <div class="empty" id="desk-empty" style="display:none">No stock paper trades today.</div>
+      </div>
+      <div class="glass panel">
+        <div class="panel-h"><h2>Today's index option paper trades</h2></div>
+        <div class="tablewrap"><table class="grid" id="desk-opt"><thead><tr>
+          <th>CONTRACT</th><th>CALL</th><th class="num">ENTRY</th><th class="num">LTP / EXIT</th>
+          <th class="num">PREM SL / T1 / T2</th><th class="num">INDEX SL / T1 / T2</th>
+          <th class="num">QTY</th><th>EXIT</th><th class="num">CHARGES</th><th class="num">NET ₹</th><th>STATUS</th>
+        </tr></thead><tbody></tbody></table></div>
+        <div class="empty" id="desk-opt-empty" style="display:none">No index option paper trades today.</div>
+      </div>
+      <div class="glass panel" id="hist-panel">
+        <div class="panel-h"><h2>Trade history <span class="meta">closed paper trades, day by day</span></h2>
+          <span class="spacer"></span>
+          <div class="hist-ctl">
+            <div class="seg" id="h-book"><button data-v="paper" class="on">Stocks</button><button data-v="options">Options</button></div>
+            <div class="seg" id="h-mode"><button data-v="live" class="on">Live paper</button><button data-v="backtest">Backtest</button></div>
+            <div class="seg" id="h-range"><button data-v="7">7 days</button><button data-v="30" class="on">30 days</button><button data-v="0">All</button></div>
+          </div></div>
+        <div class="kpis hist-kpis" id="h-kpis"></div>
+        <div class="tablewrap tall"><table class="grid" id="h-table"></table><div class="empty" id="h-empty" hidden></div></div>
+      </div>
+      <div class="glass panel">
+        <div class="panel-h"><h2>Paper trading rules</h2><span class="meta">Change in Setup tab or scanner/config.py</span></div>
+        <ul class="rules" id="rules"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERFORMANCE LAB ============ -->
+  <section class="view" id="view-lab">
+    <div class="lab">
+      <div class="lab-bar">
+        <div class="seg" id="lab-book">
+          <button data-v="paper" class="on">Stocks</button>
+          <button data-v="options">Options</button>
+        </div>
+        <div class="seg" id="lab-mode">
+          <button data-v="backtest" class="on">Backtest (60 days)</button>
+          <button data-v="live">Live</button>
+          <button data-v="all">All</button>
+        </div>
+        <span class="spacer"></span>
+        <span class="meta" id="lab-bf"></span>
+        <label class="meta" style="display:inline-flex;align-items:center;gap:4px">From <input type="date" id="lab-from" class="sel"></label>
+        <label class="meta" style="display:inline-flex;align-items:center;gap:4px">To <input type="date" id="lab-to" class="sel"></label>
+        <button class="btn ghost" id="lab-rerun">⟳ Re-run backtest</button>
+        <a class="btn ghost" id="lab-csv" href="/api/journal.csv?mode=backtest" download>↓ Journal CSV</a>
+      </div>
+
+      <div class="kpis" id="lab-kpis"></div>
+
+      <div class="glass panel" id="lab-compare-box" hidden>
+        <div class="panel-h"><h2>Rule comparison <span class="meta">same 60 days, same settings, only the setup rule changes</span></h2></div>
+        <div class="tablewrap"><table class="grid" id="lab-compare"></table></div>
+      </div>
+
+      <div class="lab-charts">
+        <div class="glass panel">
+          <div class="panel-h"><h2>Equity curve <span class="meta">(net ₹ after charges)</span></h2><span class="meta" id="eq-meta"></span></div>
+          <div id="eq-chart"></div>
+          <div id="dd-chart"></div>
+        </div>
+        <div class="lab-right">
+          <div class="glass panel">
+            <div class="panel-h"><h2>Daily P&amp;L</h2><span class="meta" id="daily-meta"></span></div>
+            <div id="daily-chart"></div>
+          </div>
+          <div class="glass panel" id="blocked-box">
+            <div class="panel-h"><h2>Why were calls skipped?</h2></div>
+            <div id="blocked"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass panel" id="calls-box">
+        <div class="panel-h"><h2>Call analysis <span class="meta">all calls (traded or not), first trigger, no charges</span></h2></div>
+        <div class="calls-an" id="calls-an"></div>
+      </div>
+
+      <div class="breakdown" id="lab-by"></div>
+
+      <div class="glass panel">
+        <div class="panel-h">
+          <h2>Trades log</h2>
+          <span class="spacer"></span>
+          <input type="search" id="lab-search" class="search" placeholder="Symbol / setup / date…">
+          <span class="meta" id="lab-count"></span>
+        </div>
+        <div class="tablewrap"><table class="grid" id="lab-table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CALENDAR ============ -->
+  <section class="view" id="view-cal">
+    <div class="cal-wrap">
+      <div class="glass cal-bar">
+        <button class="btn ghost ic" id="c-prev" title="Previous month">‹</button>
+        <h2 id="c-title">—</h2>
+        <button class="btn ghost ic" id="c-next" title="Next month">›</button>
+        <button class="btn ghost" id="c-today">Today</button>
+        <span class="spacer"></span>
+        <div class="seg" id="c-book"><button data-v="all" class="on">Stocks + Options</button><button data-v="paper">Stocks</button><button data-v="options">Options</button></div>
+        <div class="seg" id="c-mode"><button data-v="live" class="on">Live paper</button><button data-v="backtest">Backtest</button></div>
+        <div class="seg" id="c-show"><button data-v="pnl" class="on">P&amp;L</button><button data-v="trades">Trades</button></div>
+        <label class="sw"><span>Weekends</span><input type="checkbox" id="c-wkend"><i></i></label>
+        <button class="btn ghost" id="c-dl" title="Download this month as CSV">⤓ Download</button>
+      </div>
+      <div class="glass cal-sum" id="c-sum"></div>
+      <div class="glass cal-grid-box">
+        <div class="cal-head" id="c-head"></div>
+        <div class="cal-grid" id="c-grid"></div>
+      </div>
+      <div class="glass panel" id="c-day" hidden>
+        <div class="panel-h"><h2 id="c-day-t">—</h2><span class="meta" id="c-day-m"></span></div>
+        <div class="tablewrap"><table class="grid" id="c-day-table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRE-MARKET ============ -->
+  <section class="view" id="view-pre">
+    <div class="pre-info">
+      <div class="glass box"><h3>What is this for?</h3><p>Before 9:15 it picks the stocks <b>most likely to move today</b>, from yesterday's daily candles. It does <b>not</b> place paper trades. Use it to decide which names to watch closely.</p></div>
+      <div class="glass box"><h3>Tags</h3><ul class="pre-tags">
+        <li><span class="tag">Gap</span> opened well above / below yesterday's close. Big gaps often run or fill fast.</li>
+        <li><span class="tag">NR7</span> yesterday's range was the smallest of 7 days. Quiet days often precede big moves.</li>
+        <li><span class="tag">Inside Day</span> stayed inside prior day's high/low. Break of that range sets direction.</li>
+        <li><span class="tag">Near 52W</span> within 2% of 52-week high/low. Breakouts there often accelerate.</li>
+      </ul></div>
+      <div class="glass box"><h3>How to use at 9:00</h3><p>Note the top 5–10 names and their <b>PDH / PDL</b>. When an ORB or PDH setup triggers on one of them after 9:15, it has stronger context behind it. Higher score = watch first.</p></div>
+    </div>
+    <div class="glass panel">
+      <div class="panel-h"><h2>Pre-market &amp; Gap watchlist</h2><span class="meta">NR7 · Inside Day · Near 52W High/Low · Gap</span></div>
+      <div class="tablewrap"><table class="grid" id="pre-table"><thead><tr>
+        <th>STOCK</th><th>SECTOR</th><th class="num">PDC</th><th class="num">PDH</th><th class="num">PDL</th>
+        <th class="num">OPEN</th><th class="num">GAP</th><th class="num">LAST</th><th>TAGS</th><th class="num">SCORE</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ SETUP ============ -->
+  <section class="view" id="view-setup">
+    <div class="glass profile-bar">
+      <span class="meta">These settings are for</span>
+      <div class="seg" id="s-profile">
+        <button data-v="live" class="on">● Live / Paper trading</button>
+        <button data-v="backtest">◷ Backtest (60 days)</button>
+      </div>
+      <span class="meta" id="s-prof-note">Editing live paper trading settings.</span>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="s-copy">Copy from Backtest</button>
+    </div>
+    <div class="setupgrid">
+      <div class="glass box">
+        <h3>Data Source</h3>
+        <div class="src-status" id="src-status">Checking…</div>
+        <span class="lbl" style="margin-top:4px">Active provider</span>
+        <div class="seg" id="b-active" style="width:100%">
+          <button data-v="auto" class="on">Auto</button>
+          <button data-v="alice">Alice</button>
+          <button data-v="dhan">Dhan</button>
+          <button data-v="kotak">Kotak</button>
+          <button data-v="yahoo">Yahoo</button>
+        </div>
+        <span class="lbl">Broker API keys</span>
+        <div class="seg" id="b-tabs" style="width:100%">
+          <button data-v="alice" class="on">Alice Blue</button>
+          <button data-v="dhan">Dhan</button>
+          <button data-v="kotak">Kotak Neo</button>
+        </div>
+        <div id="b-form-alice" class="bform">
+          <span class="lbl">Alice Blue User ID</span>
+          <input type="text" id="k-alice-uid" class="inp" placeholder="e.g. AB12345" autocomplete="off">
+          <span class="lbl">API key</span>
+          <input type="password" id="k-alice-key" class="inp" placeholder="paste Alice Blue API key" autocomplete="off">
+        </div>
+        <div id="b-form-dhan" class="bform" hidden>
+          <span class="lbl">Dhan Client ID</span>
+          <input type="text" id="k-dhan-cid" class="inp" placeholder="e.g. 1000000001" autocomplete="off">
+          <span class="lbl">Dhan Access Token</span>
+          <input type="password" id="k-dhan-tok" class="inp" placeholder="paste Dhan JWT access token" autocomplete="off">
+        </div>
+        <div id="b-form-kotak" class="bform" hidden>
+          <span class="lbl">Consumer Key</span>
+          <input type="password" id="k-kotak-ck" class="inp" placeholder="paste Kotak Neo consumer key" autocomplete="off">
+          <span class="lbl">Mobile (with +91) &amp; UCC</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <input type="text" id="k-kotak-mob" class="inp" placeholder="+919876543210" autocomplete="off">
+            <input type="text" id="k-kotak-ucc" class="inp" placeholder="UCC" autocomplete="off">
+          </div>
+          <span class="lbl">MPIN &amp; TOTP (6-digit or secret)</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <input type="password" id="k-kotak-mpin" class="inp" placeholder="MPIN" autocomplete="off">
+            <input type="password" id="k-kotak-totp" class="inp" placeholder="TOTP / secret" autocomplete="off">
+          </div>
+        </div>
+        <p class="note" id="k-info">Checking keys…</p>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn glow" id="k-save">Save &amp; connect</button>
+          <button class="btn ghost" id="reconnect">⟳ Reconnect</button>
+          <button class="btn ghost" id="k-clear">Remove key</button>
+        </div>
+        <p class="note">Keys are saved only on this PC (<code>brokers.env</code>) and used read-only for prices &amp; option chains. Never share keys in chat.</p>
+      </div>
+
+      <div class="glass box">
+        <h3>Stocks</h3>
+        <label class="chk"><input type="checkbox" id="s-stocks"> Paper trade stocks</label>
+        <span class="lbl">Setups that count</span>
+        <div class="toggles" id="s-st-setups"></div>
+        <span class="lbl">Trade when this many agree (same direction, within 60 min)</span>
+        <div class="rule" id="s-st-rule"></div>
+        <label class="range" style="margin-top:14px"><span>Minimum call score <b id="s-score-v">70</b></span><input type="range" id="s-score" min="50" max="95" step="5" value="70"></label>
+        <span class="lbl">Risk per trade (% of capital) <small id="s-st-risk-amt"></small></span>
+        <div class="rule" id="s-st-risk" style="grid-template-columns:repeat(5,1fr)"><button data-v="0.5"><b>0.5%</b></button><button data-v="1"><b>1%</b></button><button data-v="2"><b>2%</b></button><button data-v="3"><b>3%</b></button><button data-v="5"><b>5%</b></button></div>
+        <p class="note">Stock qty = risk budget ÷ (entry − SL), within capital × 5 (MIS).</p>
+        <p class="note">ORB = opening-range breakout · PDH = previous-day high/low break · VWAP = pullback to VWAP · FLAG = flag breakout. Capital, risk %, daily limits: <code>scanner/config.py</code></p>
+      </div>
+
+      <div class="glass box">
+        <h3>Index Options</h3>
+        <label class="chk"><input type="checkbox" id="s-options"> Paper trade index options</label>
+        <span class="lbl">Setups that count</span>
+        <div class="toggles" id="s-op-setups"></div>
+        <span class="lbl">Trade when this many agree</span>
+        <div class="rule" id="s-op-rule"></div>
+        <span class="lbl">Indices</span>
+        <div class="toggles" id="s-idx">
+          <button class="chip" data-v="NIFTY">NIFTY</button>
+          <button class="chip" data-v="BANKNIFTY">BANK NIFTY</button>
+        </div>
+        <span class="lbl">Strike</span>
+        <div class="rule" id="s-strike" style="grid-template-columns:repeat(3,1fr)">
+          <button data-v="1"><b>1 ITM</b></button><button data-v="0"><b>ATM</b></button><button data-v="-1"><b>1 OTM</b></button>
+        </div>
+        <span class="lbl">Risk per trade (% of capital) <small id="s-risk-amt"></small></span>
+        <div class="rule" id="s-risk"><button data-v="1"><b>1%</b></button><button data-v="2"><b>2%</b></button><button data-v="3"><b>3%</b></button><button data-v="5"><b>5%</b></button></div>
+        <span class="lbl">Max lots per trade (cap)</span>
+        <div class="rule" id="s-maxlots"><button data-v="2"><b>2</b></button><button data-v="4"><b>4</b></button><button data-v="6"><b>6</b></button><button data-v="10"><b>10</b></button></div>
+        <p class="note">Lots are sized by risk: lots = risk budget ÷ (entry premium − premium SL) × lot size. Trades where even 1 lot exceeds the budget are skipped.</p>
+        <span class="lbl">Max trades per index per day</span>
+        <div class="rule" id="s-maxt" style="grid-template-columns:repeat(3,1fr)"><button data-v="1"><b>1</b></button><button data-v="2"><b>2</b></button><button data-v="3"><b>3</b></button></div>
+        <span class="lbl">Options daily loss stop (₹)</span>
+        <input type="number" id="s-loss" class="inp" min="0" step="500" value="3000">
+      </div>
+
+      <div class="glass box" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn glow" id="s-save">Save live settings</button>
+          <button class="btn ghost" id="s-save-bf" hidden>Save &amp; re-run backtest</button>
+        </div>
+        <span class="meta" id="s-msg">Saved live settings apply to today's scan right away.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="alerts-bar">
+  <span class="al-lbl">● ALERTS</span>
+  <div class="al-list" id="alerts"></div>
+  <div class="al-ctl">
+    <select id="a-sound" class="sel">
+      <option value="off">🔇 Off</option>
+      <option value="beep">🔔 Beep</option>
+      <option value="chime">✨ Chime</option>
+      <option value="bell">🛎 Bell</option>
+      <option value="voice">🗣 Voice</option>
+      <option value="both">✨🗣 Chime + voice</option>
+    </select>
+    <select id="a-voice" class="sel" hidden></select>
+    <select id="a-what" class="sel">
+      <option value="trades">Paper trades only</option>
+      <option value="all">All alerts</option>
+    </select>
+    <button class="btn ghost" id="a-test" style="padding:3px 9px;font-size:11px">▶ Test</button>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

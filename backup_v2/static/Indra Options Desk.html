@@ -1,0 +1,457 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Indra Options Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: INDRA dashboard cha "Options Desk" tab. Davikade niyam, madhe Nifty/BankNifty chart + positions, ujvikade option chain + rule tulana.
+   Single dark look (INDRA app sarkha), mudammun. */
+:root {
+  color-scheme: dark;
+  --bg: #060a14; --glass: rgba(14, 22, 40, .78); --glass2: rgba(20, 32, 58, .6);
+  --line: rgba(110, 160, 255, .12); --line2: rgba(110, 160, 255, .24);
+  --text: #e3ecff; --dim: #8b9bbd; --faint: #5d6d92;
+  --cyan: #38bdf8; --up: #22d3a6; --down: #ff4d7d; --amber: #fbbf24; --violet: #a78bfa;
+  --up-bg: rgba(34, 211, 166, .12); --down-bg: rgba(255, 77, 125, .12); --cyan-bg: rgba(56, 189, 248, .12); --amber-bg: rgba(251, 191, 36, .1);
+  --glow: 0 0 18px rgba(56, 189, 248, .35);
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --sans: "Space Grotesk", system-ui, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: radial-gradient(1100px 520px at 75% -10%, rgba(56, 189, 248, .10), transparent 60%),
+  radial-gradient(800px 480px at -10% 110%, rgba(167, 139, 250, .08), transparent 60%), var(--bg);
+  color: var(--text); font: 13px/1.45 var(--sans); min-height: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: #0a1020; }
+button, input { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.up { color: var(--up); } .down { color: var(--down); } .dim { color: var(--dim); } .cy { color: var(--cyan); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.glass { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(12px); min-width: 0; }
+
+/* header */
+.top { display: flex; align-items: center; gap: 14px; padding-block: 10px; border-bottom: 1px solid var(--line); background: rgba(10, 16, 32, .92);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand b { font-size: 15px; letter-spacing: 3px; } .brand b i { font-style: normal; color: var(--cyan); text-shadow: var(--glow); }
+.logo { width: 15px; height: 15px; transform: rotate(45deg); border: 2px solid var(--cyan); box-shadow: var(--glow); }
+.ticks { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+.tick { display: flex; gap: 8px; align-items: baseline; padding: 5px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--glass2); white-space: nowrap; }
+.tick small { color: var(--faint); font: 700 10px var(--mono); letter-spacing: 1px; }
+.tick b { font: 500 13px var(--mono); }
+.demo { font: 700 10.5px var(--mono); letter-spacing: 1px; color: var(--amber); border: 1px solid rgba(251, 191, 36, .45); padding: 4px 10px; border-radius: 20px; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs span { padding: 10px 13px; color: var(--faint); white-space: nowrap; }
+.tabs span.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--cyan); }
+.paperbar { margin-block: 12px 0; padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, .3); background: var(--cyan-bg);
+  font-size: 12.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.paperbar b { color: var(--cyan); font-family: var(--mono); letter-spacing: 1px; }
+
+/* grid */
+.grid { display: grid; grid-template-columns: 290px minmax(0, 1fr) 340px; gap: 12px; padding-block: 12px 24px; align-items: start; }
+@media (max-width: 1250px) { .grid { grid-template-columns: 280px minmax(0, 1fr); } .right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.box { padding: 14px; }
+h3 { margin: 0 0 12px; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+h3 span { letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--dim); }
+.lbl { display: block; color: var(--dim); font-size: 12px; margin: 14px 0 6px; }
+.lbl:first-of-type { margin-top: 0; }
+.seg { display: flex; border: 1px solid var(--line2); border-radius: 9px; overflow: hidden; background: rgba(0, 0, 0, .25); }
+.seg button { flex: 1; background: none; border: 0; padding: 7px 4px; cursor: pointer; color: var(--dim); font-size: 12px; font-weight: 500; }
+.seg button.on { background: var(--cyan-bg); color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .4); }
+.rule { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rule button { border: 1px solid var(--line2); background: rgba(0, 0, 0, .25); border-radius: 10px; padding: 9px 4px 7px; cursor: pointer; text-align: center; }
+.rule button b { display: block; font: 700 19px var(--mono); }
+.rule button small { color: var(--faint); font-size: 10px; }
+.rule button.on { border-color: var(--cyan); background: var(--cyan-bg); box-shadow: var(--glow); }
+.rule button.on b { color: var(--cyan); }
+.hint { margin: 8px 0 0; font-size: 11.5px; color: var(--dim); }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line2); background: transparent; border-radius: 6px; padding: 4px 9px; cursor: pointer; color: var(--faint); font: 600 11px var(--mono); }
+.chip.on { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-bg); }
+.kv { display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 7px 12px; font-size: 12px; }
+.kv span:nth-child(odd) { color: var(--dim); }
+.kv span:nth-child(even) { text-align: right; }
+
+/* stage */
+.idx-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px 6px; flex-wrap: wrap; }
+.idx-h h2 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+.idx-h .sub { color: var(--dim); font-size: 12px; }
+.idx-h .px { font: 500 22px var(--mono); text-align: right; }
+.idx-h .px small { display: block; font-size: 12px; }
+.chart { padding: 0 8px; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 2px 16px 10px; font-size: 11px; color: var(--dim); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.replay { display: flex; align-items: center; gap: 10px; padding: 8px 16px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.replay button { border: 1px solid var(--line2); background: var(--glass2); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.replay input { flex: 1; min-width: 140px; accent-color: var(--cyan); }
+.replay b { font: 600 13px var(--mono); color: var(--cyan); min-width: 46px; }
+.flow { display: flex; align-items: center; gap: 0; padding: 4px 16px 14px; overflow-x: auto; }
+.step { flex-shrink: 0; border: 1px solid var(--line2); border-radius: 10px; padding: 7px 10px; font-size: 11.5px; background: rgba(0, 0, 0, .2); min-width: 92px; }
+.step b { display: block; font: 700 12px var(--mono); }
+.step small { color: var(--faint); font-family: var(--mono); }
+.step.hit { border-color: rgba(56, 189, 248, .5); background: var(--cyan-bg); }
+.step.entry { border-color: var(--up); background: var(--up-bg); box-shadow: 0 0 14px rgba(34, 211, 166, .25); }
+.step.wait { border-style: dashed; color: var(--faint); }
+.arrow { width: 22px; height: 1px; background: var(--line2); flex-shrink: 0; }
+
+/* positions */
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--faint); font-size: 10px; text-transform: uppercase; letter-spacing: .8px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td small { display: block; color: var(--faint); font-size: 10.5px; font-family: var(--sans); text-align: left; }
+td.num small { text-align: right; font-family: var(--mono); }
+.pill { font: 700 10px var(--mono); padding: 2px 7px; border-radius: 5px; letter-spacing: .6px; }
+.pill.b { background: var(--up-bg); color: var(--up); } .pill.s { background: var(--down-bg); color: var(--down); }
+.st { font: 700 10px var(--mono); padding: 2px 7px; border-radius: 4px; }
+.st.OPEN { background: var(--cyan-bg); color: var(--cyan); } .st.WIN { background: var(--up-bg); color: var(--up); }
+.st.LOSS { background: var(--down-bg); color: var(--down); } .st.BE { background: rgba(255, 255, 255, .06); color: var(--dim); }
+.pnlbig { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 16px 14px; }
+@media (max-width: 560px) { .pnlbig { grid-template-columns: repeat(2, 1fr); } }
+.k { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: rgba(0, 0, 0, .2); }
+.k small { display: block; color: var(--faint); font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; }
+.k b { font: 600 18px var(--mono); }
+.empty { color: var(--faint); padding: 18px; text-align: center; font-size: 12px; }
+
+/* option chain */
+.oc td, .oc th { padding: 5px 4px; font-size: 11px; }
+.oc td { font-family: var(--mono); text-align: right; }
+.oc td.k { text-align: center; color: var(--text); font-weight: 700; background: rgba(0, 0, 0, .25); border: 0; border-radius: 0; padding: 5px 6px; }
+.oc tr.atm td.k { color: var(--cyan); }
+.oc tr.pick td { background: var(--cyan-bg); }
+.oibar { display: inline-block; height: 5px; border-radius: 2px; vertical-align: middle; margin: 0 3px; }
+.cmp td, .cmp th { padding: 7px 8px; font-size: 12px; }
+.cmp tr.on td { background: var(--cyan-bg); }
+.cmp tr.on td:first-child { color: var(--cyan); font-weight: 700; }
+.note { font-size: 11.5px; color: var(--dim); margin: 10px 0 0; }
+.warn { background: var(--amber-bg); border: 1px solid rgba(251, 191, 36, .3); color: var(--amber); padding: 8px 10px; border-radius: 8px; font-size: 11.5px; margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="top wrap">
+  <div class="brand"><span class="logo"></span><b>INDRA <i>NSE</i></b></div>
+  <div class="ticks" id="ticks"></div>
+  <span class="demo">DEMO MOCKUP</span>
+</header>
+<nav class="tabs wrap"><span>Command Center</span><span>Paper Desk</span><span class="on">◈ Options Desk</span><span>Performance Lab</span><span>Pre-market</span></nav>
+
+<div class="wrap">
+  <div class="paperbar"><b>PAPER ONLY</b> Alice Blue API fakta bhav (spot, option premium, OI) vachnyasathi. Broker la konatahi order jat nahi. Hya page varche sagle aakde khote (demo) ahet.</div>
+
+  <div class="grid">
+    <!-- ===== settings ===== -->
+    <aside class="col">
+      <div class="glass box">
+        <h3>Strategy niyam</h3>
+        <span class="lbl">Index</span>
+        <div class="seg" id="s-idx"><button data-v="NIFTY" class="on">NIFTY</button><button data-v="BANKNIFTY">BANK NIFTY</button></div>
+
+        <span class="lbl">Kiti setups jule tar trade ghyacha?</span>
+        <div class="rule" id="s-rule">
+          <button data-v="1"><b>1</b><small>pahila ala ki</small></button>
+          <button data-v="2" class="on"><b>2</b><small>2 jule ki</small></button>
+          <button data-v="3"><b>3</b><small>3 jule ki</small></button>
+          <button data-v="4"><b>4</b><small>sagle 4</small></button>
+        </div>
+        <p class="hint" id="rule-hint"></p>
+
+        <span class="lbl">Kontya setups mojayche</span>
+        <div class="chips" id="s-setups"><button class="chip on" data-v="ORB">ORB</button><button class="chip on" data-v="PDH">PDH</button><button class="chip on" data-v="VWAP">VWAP</button><button class="chip on" data-v="FLAG">FLAG</button></div>
+
+        <span class="lbl">Strike</span>
+        <div class="seg" id="s-strike"><button data-v="1">1 ITM</button><button data-v="0" class="on">ATM</button><button data-v="-1">1 OTM</button></div>
+
+        <span class="lbl">Lots</span>
+        <div class="seg" id="s-lots"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></div>
+        <p class="hint">2+ lots: T1 la 1 lot bahir, urlelyacha SL entry var.</p>
+      </div>
+
+      <div class="glass box">
+        <h3>Exit niyam</h3>
+        <div class="kv">
+          <span>SL</span><span>Index structure (setup cha low/high)</span>
+          <span>Target 1</span><span>1.5 × risk (index var)</span>
+          <span>Target 2</span><span>3 × risk</span>
+          <span>Square-off</span><span>15:15</span>
+          <span>Divsala max</span><span>2 trades / index</span>
+          <span>Daily loss</span><span>₹3,000 nantar band</span>
+        </div>
+        <p class="note">SL ani target <b>index chya bhavavar</b> tharatat. Index tithe gela ki tya veli option cha je premium asel tyavar paper exit.</p>
+      </div>
+    </aside>
+
+    <!-- ===== stage ===== -->
+    <section class="col">
+      <div class="glass">
+        <div class="idx-h"><div><h2 id="ix-name">NIFTY 50</h2><div class="sub" id="ix-sub"></div></div><div class="px" id="ix-px"></div></div>
+        <div class="flow" id="flow"></div>
+        <div class="chart" id="chart"></div>
+        <div class="legend"><span><i style="background:var(--amber)"></i>VWAP</span><span><i style="background:var(--faint)"></i>PDH/PDL · ORH/ORL</span>
+          <span>◆ setup</span><span><i style="background:var(--up)"></i>paper entry</span><span><i style="background:var(--down)"></i>index SL</span></div>
+        <div class="replay"><button id="play">▶ Replay</button><input type="range" id="clock" min="3" max="74" value="50" aria-label="Vel"><b id="clock-v"></b><span class="dim" style="font-size:11px">divas pudhe-mage kara</span></div>
+      </div>
+
+      <div class="glass">
+        <h3 class="box" style="margin:0;padding-bottom:10px">Paper positions <span id="pos-meta"></span></h3>
+        <div class="pnlbig" id="pnl"></div>
+        <div class="tw"><table><thead><tr><th>Contract</th><th>Call</th><th class="num">Entry</th><th class="num">LTP</th><th class="num">Index SL / T1</th><th class="num">Qty</th><th class="num">P&amp;L ₹</th><th>Sthiti</th></tr></thead>
+          <tbody id="pos"></tbody></table></div>
+        <div id="pos-empty" class="empty" hidden></div>
+      </div>
+    </section>
+
+    <!-- ===== right ===== -->
+    <aside class="col right">
+      <div class="glass box">
+        <h3>Rule tulana <span>aajcha divas</span></h3>
+        <div class="tw"><table class="cmp"><thead><tr><th>Rule</th><th class="num">Trades</th><th class="num">Entry vel</th><th class="num">P&amp;L ₹</th></tr></thead><tbody id="cmp"></tbody></table></div>
+        <h3 style="margin-top:16px">60 divas backtest <span>DEMO aakde</span></h3>
+        <div class="tw"><table class="cmp"><thead><tr><th>Rule</th><th class="num">Trades</th><th class="num">Nafa%</th><th class="num">Avg R</th><th class="num">Net ₹</th></tr></thead><tbody id="cmp60"></tbody></table></div>
+        <p class="note">1 rule = jasta trades, lavkar entry, pan jasta khote signal. 3-4 = kami trades, ushira entry (premium mahag), pan jasta pakka. Kontya rule la edge ahe te kharya backtest madhe tharel.</p>
+      </div>
+
+      <div class="glass box">
+        <h3>Option chain <span id="oc-meta"></span></h3>
+        <div class="tw"><table class="oc"><thead><tr><th class="num">OI</th><th class="num">CE</th><th style="text-align:center">Strike</th><th class="num">PE</th><th class="num">OI</th></tr></thead><tbody id="oc"></tbody></table></div>
+        <div class="kv" style="margin-top:10px" id="oc-kv"></div>
+        <div class="warn">Demo madhe premium Black-Scholes ne kadhla ahe (VIX = IV). Alice Blue API nantar khara premium, OI ani IV distil.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const fmt = (x, d = 2) => x == null || isNaN(x) ? "—" : Number(x).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sgn = (x, d = 0) => x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), d);
+  const cls = x => x > 0 ? "up" : x < 0 ? "down" : "dim";
+  const N = 75, T0 = 9 * 60 + 15;
+  const tstr = i => { const m = T0 + i * 5; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+
+  // ---------- demo index data ----------
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const IDX = {
+    NIFTY: { name: "NIFTY 50", spot0: 25012, step: 50, lot: 65, iv: .135, dte: 5, exp: "3 Nov (Mangal) · weekly", seed: 15, drift: .00034, pdcOff: -.0021, pdhOff: .0024 },
+    BANKNIFTY: { name: "BANK NIFTY", spot0: 56240, step: 100, lot: 30, iv: .15, dte: 26, exp: "24 Nov (Mangal) · monthly", seed: 17, drift: .00028, pdcOff: -.0016, pdhOff: .0031 },
+  };
+  function build(cfg) {
+    const r = rng(cfg.seed), o = [], h = [], l = [], c = [], v = [];
+    let p = cfg.spot0;
+    for (let i = 0; i < N; i++) {
+      let d = cfg.drift * (i < 8 ? 1.6 : i > 40 && i < 48 ? -2.2 : i > 60 ? .3 : 1) + (r() - .5) * .0016;
+      const op = p, cl = p * (1 + d);
+      const hi = Math.max(op, cl) * (1 + r() * .0009), lo = Math.min(op, cl) * (1 - r() * .0009);
+      o.push(op); h.push(hi); l.push(lo); c.push(cl); v.push((i < 6 ? 2.2 : i > 66 ? 1.6 : 1) * (60 + r() * 60));
+      p = cl;
+    }
+    const pdc = cfg.spot0 * (1 - cfg.pdcOff), pdh = cfg.spot0 * (1 + cfg.pdhOff), pdl = cfg.spot0 * (1 - .006);
+    const vw = []; let pv = 0, vv = 0;
+    for (let i = 0; i < N; i++) { pv += (h[i] + l[i] + c[i]) / 3 * v[i]; vv += v[i]; vw.push(pv / vv); }
+    const orh = Math.max(h[0], h[1], h[2]), orl = Math.min(l[0], l[1], l[2]);
+    return { ...cfg, o, h, l, c, v, vw, pdc, pdh, pdl, orh, orl, signals: detect({ o, h, l, c, vw, orh, orl, pdh, pdl }) };
+  }
+  function detect(d) {
+    const s = [], seen = new Set(), add = (setup, side, i, sl) => { const k = setup + side; if (!seen.has(k)) { seen.add(k); s.push({ setup, side, i, sl }); } };
+    for (let i = 3; i < 66; i++) {
+      if (d.c[i] > d.orh && d.c[i - 1] <= d.orh) add("ORB", 1, i, d.orl + (d.orh - d.orl) * .5);
+      if (d.c[i] < d.orl && d.c[i - 1] >= d.orl) add("ORB", -1, i, d.orh - (d.orh - d.orl) * .5);
+      if (d.c[i] > d.pdh && d.c[i - 1] <= d.pdh) add("PDH", 1, i, Math.min(d.l[i], d.l[i - 1]));
+      if (d.c[i] < d.pdl && d.c[i - 1] >= d.pdl) add("PDH", -1, i, Math.max(d.h[i], d.h[i - 1]));
+      if (i > 6) {
+        const above = d.c.slice(0, i + 1).filter((x, k) => x > d.vw[k]).length / (i + 1);
+        if (above > .7 && d.l[i] <= d.vw[i] * 1.0006 && d.c[i] > d.vw[i] && d.c[i] > d.o[i]) add("VWAP", 1, i, d.l[i] - 6);
+        if (above < .3 && d.h[i] >= d.vw[i] * .9994 && d.c[i] < d.vw[i] && d.c[i] < d.o[i]) add("VWAP", -1, i, d.h[i] + 6);
+      }
+      if (i > 10) {
+        const fh = Math.max(...d.h.slice(i - 4, i)), fl = Math.min(...d.l.slice(i - 4, i));
+        const ph = Math.max(...d.h.slice(i - 10, i - 4)), pl = Math.min(...d.l.slice(i - 10, i - 4));
+        if ((fh - fl) < .55 * (ph - pl) && ph - pl > d.c[i] * .002) {
+          if (d.c[i] > fh && d.c[i - 1] <= fh && fl > pl + .4 * (ph - pl)) add("FLAG", 1, i, fl);
+          if (d.c[i] < fl && d.c[i - 1] >= fl && fh < ph - .4 * (ph - pl)) add("FLAG", -1, i, fh);
+        }
+      }
+    }
+    return s;
+  }
+  const DATA = { NIFTY: build(IDX.NIFTY), BANKNIFTY: build(IDX.BANKNIFTY) };
+
+  // ---------- Black-Scholes (demo premium) ----------
+  const ncdf = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2);
+    const p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+  function bs(S, K, T, iv, type) { const r = .065, sq = iv * Math.sqrt(T), d1 = (Math.log(S / K) + (r + iv * iv / 2) * T) / sq, d2 = d1 - sq;
+    return type === "CE" ? S * ncdf(d1) - K * Math.exp(-r * T) * ncdf(d2) : K * Math.exp(-r * T) * ncdf(-d2) - S * ncdf(-d1); }
+  const tYears = (d, i) => (d.dte + (N - i) / N * .26) / 365;
+  const prem = (d, K, type, i, S) => Math.max(.05, bs(S ?? d.c[i], K, tYears(d, i), d.iv, type));
+  const charges = (buy, sell, orders) => { const brok = 20 * orders, stt = .0015 * sell, exch = .0003503 * (buy + sell), gst = .18 * (brok + exch); return brok + stt + exch + gst + .00003 * buy; };
+
+  // ---------- paper trade engine (demo) ----------
+  function trades(d, rule, use, strikeShift, lots, now) {
+    const out = [], sigs = d.signals.filter(s => use.includes(s.setup) && s.i <= now);
+    for (const side of [1, -1]) {
+      const mine = sigs.filter(s => s.side === side).sort((a, b) => a.i - b.i);
+      if (!mine.length) continue;
+      const cl = mine.filter(s => s.i - mine[0].i <= 12);
+      if (cl.length < rule) continue;
+      const trig = cl[rule - 1], ei = trig.i + 1;
+      if (ei > now || ei >= N || out.length >= 2) continue;
+      const spot = d.o[ei], atm = Math.round(spot / d.step) * d.step, type = side > 0 ? "CE" : "PE";
+      const K = atm - side * strikeShift * d.step;
+      const sl = side > 0 ? Math.min(...cl.slice(0, rule).map(s => s.sl)) : Math.max(...cl.slice(0, rule).map(s => s.sl));
+      const risk = Math.abs(spot - sl) || spot * .002, t1 = spot + side * risk * 1.5, t2 = spot + side * risk * 3;
+      const ep = prem(d, K, type, ei, spot), qty = lots * d.lot;
+      const tr = { side, type, K, setups: cl.slice(0, rule).map(s => s.setup), ei, spot, sl, t1, t2, ep, qty, legs: [], rem: lots, stop: sl, t1done: false };
+      for (let j = ei; j <= now; j++) {
+        const hit = side > 0 ? d.l[j] <= tr.stop : d.h[j] >= tr.stop;
+        if (hit) { tr.legs.push({ i: j, lots: tr.rem, px: prem(d, K, type, j, tr.stop), why: tr.t1done ? "BE" : "SL" }); tr.rem = 0; break; }
+        if (!tr.t1done && (side > 0 ? d.h[j] >= t1 : d.l[j] <= t1)) {
+          const q = lots > 1 ? 1 : lots; tr.legs.push({ i: j, lots: q, px: prem(d, K, type, j, t1), why: "T1" }); tr.rem -= q; tr.t1done = true; tr.stop = spot;
+          if (!tr.rem) break;
+        }
+        if (tr.t1done && tr.rem && (side > 0 ? d.h[j] >= t2 : d.l[j] <= t2)) { tr.legs.push({ i: j, lots: tr.rem, px: prem(d, K, type, j, t2), why: "T2" }); tr.rem = 0; break; }
+        if (j >= 72 && tr.rem) { tr.legs.push({ i: j, lots: tr.rem, px: prem(d, K, type, j), why: "15:15" }); tr.rem = 0; break; }
+      }
+      const ltp = prem(d, K, type, now);
+      const realized = tr.legs.reduce((a, g) => a + (g.px - ep) * g.lots * d.lot, 0);
+      const open = tr.rem * d.lot * (ltp - ep);
+      const sell = tr.legs.reduce((a, g) => a + g.px * g.lots * d.lot, 0);
+      tr.ltp = ltp; tr.cost = charges(ep * qty, sell, 1 + tr.legs.length); tr.pnl = realized + open - tr.cost;
+      tr.status = tr.rem ? "OPEN" : tr.pnl > 50 ? "WIN" : tr.pnl < -50 ? "LOSS" : "BE";
+      out.push(tr);
+    }
+    return out.sort((a, b) => a.ei - b.ei);
+  }
+
+  // ---------- UI state ----------
+  const S = { idx: "NIFTY", rule: 2, use: ["ORB", "PDH", "VWAP", "FLAG"], strike: 0, lots: 2, now: 50 };
+  const bind = (id, key, num) => document.querySelectorAll(`${id} button`).forEach(b => b.onclick = () => {
+    S[key] = num ? +b.dataset.v : b.dataset.v; document.querySelectorAll(`${id} button`).forEach(x => x.classList.toggle("on", x === b)); render(); });
+  bind("#s-idx", "idx"); bind("#s-rule", "rule", true); bind("#s-strike", "strike", true); bind("#s-lots", "lots", true);
+  document.querySelectorAll("#s-setups .chip").forEach(b => b.onclick = () => {
+    const v = b.dataset.v; S.use = S.use.includes(v) ? S.use.filter(x => x !== v) : [...S.use, v]; b.classList.toggle("on"); render(); });
+  const clock = $("#clock"); clock.oninput = () => { S.now = +clock.value; render(); };
+  let timer = null;
+  $("#play").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $("#play").textContent = "▶ Replay"; return; }
+    if (S.now >= 74) S.now = 3;
+    $("#play").textContent = "❚❚ Thamba";
+    timer = setInterval(() => { S.now++; clock.value = S.now; render(); if (S.now >= 74) { clearInterval(timer); timer = null; $("#play").textContent = "▶ Replay"; } }, 260);
+  };
+
+  // ---------- render ----------
+  function render() {
+    const d = DATA[S.idx], now = S.now, tr = trades(d, S.rule, S.use, S.strike, S.lots, now);
+    $("#clock-v").textContent = tstr(now);
+    const nf = DATA.NIFTY, bn = DATA.BANKNIFTY;
+    const tick = (n, x) => `<div class="tick"><small>${n}</small><b>${fmt(x.c[now])}</b><span class="${cls(x.c[now] - x.pdc)}" style="font:11px var(--mono)">${sgn((x.c[now] / x.pdc - 1) * 100, 2)}%</span></div>`;
+    $("#ticks").innerHTML = tick("NIFTY", nf) + tick("BANKNIFTY", bn) + `<div class="tick"><small>INDIA VIX</small><b>13.20</b></div><div class="tick"><small>VEL</small><b>${tstr(now)}</b></div>`;
+    $("#ix-name").textContent = d.name;
+    $("#ix-sub").textContent = `Expiry ${d.exp} · lot ${d.lot} · ${d.dte} divas baki`;
+    $("#ix-px").innerHTML = `${fmt(d.c[now])}<small class="${cls(d.c[now] - d.pdc)}">${sgn(d.c[now] - d.pdc, 1)} (${sgn((d.c[now] / d.pdc - 1) * 100, 2)}%)</small>`;
+    const rh = { 1: "Pahila setup ala ki lagech trade. Jasta trades, jasta khote signal.", 2: "Ekach dishene 2 setups (60 min chya aat) jule ki trade.",
+      3: "3 setups jule tarach. Kami trades, pan jasta pakka.", 4: "Sagle 4 jule tarach. Khup kami trades (kadhi kadhi divasat ekahi nahi)." };
+    $("#rule-hint").textContent = rh[S.rule];
+
+    // flow: setups timeline for dominant side
+    const vis = d.signals.filter(s => S.use.includes(s.setup) && s.i <= now);
+    const side = vis.length ? vis[0].side : 1, mine = vis.filter(s => s.side === side).filter((s, k, a) => s.i - a[0].i <= 12);
+    let fl = "";
+    for (let k = 0; k < 4; k++) {
+      const s = mine[k];
+      if (k) fl += `<span class="arrow"></span>`;
+      if (s) { const isE = k + 1 === S.rule;
+        fl += `<div class="step ${isE ? "entry" : "hit"}"><b>${s.setup} ${s.side > 0 ? "▲" : "▼"}</b><small>${tstr(s.i)}</small>${isE ? `<div style="font-size:10.5px;color:var(--up);margin-top:2px">→ PAPER ENTRY ${tstr(s.i + 1)}</div>` : ""}</div>`; }
+      else fl += `<div class="step wait"><b>${k + 1}${["la", "ra", "ra", "tha"][k]} setup</b><small>${k + 1 === S.rule ? "ithe entry hoil" : "vat"}</small></div>`;
+    }
+    $("#flow").innerHTML = fl;
+
+    drawChart(d, now, tr);
+
+    // positions
+    const tot = tr.reduce((a, t) => a + t.pnl, 0), openN = tr.filter(t => t.status === "OPEN").length;
+    $("#pos-meta").textContent = `${tr.length} trades · ${openN} chalu`;
+    $("#pnl").innerHTML = [["Aajcha P&L", `₹${sgn(tot)}`, cls(tot)], ["Chalu", openN, ""], ["Band", tr.length - openN, ""],
+      ["Kharch", `₹${fmt(tr.reduce((a, t) => a + t.cost, 0), 0)}`, "dim"]].map(([a, b, c]) => `<div class="k"><small>${a}</small><b class="${c}">${b}</b></div>`).join("");
+    $("#pos").innerHTML = tr.map(t => `<tr>
+      <td><b>${d.name.split(" ")[0]} ${t.K} ${t.type}</b><small>${d.exp.split(" ·")[0]} · entry ${tstr(t.ei)}</small></td>
+      <td><span class="pill ${t.side > 0 ? "b" : "s"}">${t.side > 0 ? "BUY CE" : "BUY PE"}</span> <span style="font:11px var(--mono)">${t.setups.join("+")}</span></td>
+      <td class="num">${fmt(t.ep)}<small>spot ${fmt(t.spot, 0)}</small></td>
+      <td class="num ${cls(t.ltp - t.ep)}">${fmt(t.ltp)}<small>${t.legs.map(g => `${g.why} ${fmt(g.px, 1)}`).join(" · ") || "chalu"}</small></td>
+      <td class="num"><span class="down">${fmt(t.stop, 0)}</span> / <span class="up">${fmt(t.t1, 0)}</span><small>${t.t1done ? "SL entry var hala" : "index levels"}</small></td>
+      <td class="num">${t.qty}<small>${t.qty / d.lot} lot</small></td>
+      <td class="num ${cls(t.pnl)}"><b>${sgn(t.pnl)}</b><small>kharch ${fmt(t.cost, 0)}</small></td>
+      <td><span class="st ${t.status}">${t.status === "OPEN" ? "CHALU" : t.status}</span></td></tr>`).join("");
+    const pe = $("#pos-empty");
+    pe.hidden = !!tr.length;
+    pe.textContent = S.use.length < S.rule ? `Fakta ${S.use.length} setups nivadle ahet, pan rule ${S.rule} ahe. Trade kadhihi hoNar nahi.` : `${tstr(now)} paryant ${S.rule} setups julale nahit. Replay pudhe ghya.`;
+
+    // rule compare (today, full day)
+    $("#cmp").innerHTML = [1, 2, 3, 4].map(r => { const x = trades(d, r, S.use, S.strike, S.lots, 74), p = x.reduce((a, t) => a + t.pnl, 0);
+      return `<tr class="${r === S.rule ? "on" : ""}"><td>${r} setup${r > 1 ? "s" : ""}</td><td class="num">${x.length}</td><td class="num">${x.map(t => tstr(t.ei)).join(", ") || "—"}</td><td class="num ${cls(p)}">${x.length ? sgn(p) : "—"}</td></tr>`; }).join("");
+    const demo60 = S.idx === "NIFTY" ? [[1, 96, 41.7, .08, 7420], [2, 58, 51.7, .31, 16980], [3, 27, 59.3, .44, 11240], [4, 6, 66.7, .52, 2950]]
+      : [[1, 91, 39.6, -.04, -3810], [2, 52, 48.1, .22, 9870], [3, 24, 54.2, .38, 8120], [4, 5, 60, .41, 1930]];
+    $("#cmp60").innerHTML = demo60.map(([r, n, w, ar, net]) => `<tr class="${r === S.rule ? "on" : ""}"><td>${r}</td><td class="num">${n}</td><td class="num">${w}</td><td class="num ${cls(ar)}">${sgn(ar, 2)}</td><td class="num ${cls(net)}">${sgn(net)}</td></tr>`).join("");
+
+    // option chain
+    const spot = d.c[now], atm = Math.round(spot / d.step) * d.step, rows = [];
+    const picked = tr.length ? tr[tr.length - 1].K : null;
+    let ceOI = 0, peOI = 0;
+    for (let k = -4; k <= 4; k++) {
+      const K = atm + k * d.step, ce = prem(d, K, "CE", now), pe = prem(d, K, "PE", now);
+      const coi = Math.round((40 + 90 * Math.exp(-((k - 1.5) ** 2) / 4)) * (k >= 0 ? 1.25 : .7) * 1000), poi = Math.round((40 + 90 * Math.exp(-((k + 1.5) ** 2) / 4)) * (k <= 0 ? 1.3 : .7) * 1000);
+      ceOI += coi; peOI += poi; rows.push({ K, ce, pe, coi, poi, k });
+    }
+    const mx = Math.max(...rows.map(r => Math.max(r.coi, r.poi)));
+    $("#oc").innerHTML = rows.map(r => `<tr class="${r.k === 0 ? "atm" : ""} ${r.K === picked ? "pick" : ""}">
+      <td>${(r.coi / 1e3).toFixed(0)}k<span class="oibar" style="width:${r.coi / mx * 18}px;background:var(--down)"></span></td><td>${fmt(r.ce)}</td>
+      <td class="k">${r.K}</td><td>${fmt(r.pe)}</td><td><span class="oibar" style="width:${r.poi / mx * 18}px;background:var(--up)"></span>${(r.poi / 1e3).toFixed(0)}k</td></tr>`).join("");
+    $("#oc-meta").textContent = `ATM ${atm} · ${tstr(now)}`;
+    $("#oc-kv").innerHTML = `<span>PCR (OI)</span><span>${(peOI / ceOI).toFixed(2)}</span><span>Sarvat jasta CE OI (resistance)</span><span>${rows.reduce((a, r) => r.coi > a.coi ? r : a).K}</span>
+      <span>Sarvat jasta PE OI (support)</span><span>${rows.reduce((a, r) => r.poi > a.poi ? r : a).K}</span><span>ATM straddle</span><span>${fmt(rows[4].ce + rows[4].pe)}</span>`;
+  }
+
+  function drawChart(d, now, tr) {
+    const el = $("#chart"), W = Math.max(340, el.clientWidth - 16), H = 300, PR = 64, PT = 14, PB = 18, VOL = 36;
+    let lo = Math.min(...d.l, d.orl, d.pdh), hi = Math.max(...d.h, d.orh, d.pdh);
+    tr.forEach(t => { lo = Math.min(lo, t.sl, t.t1); hi = Math.max(hi, t.sl, t.t1); });
+    const pad = (hi - lo) * .05; lo -= pad; hi += pad;
+    const cw = (W - PR) / N, x = i => i * cw + cw / 2, y = v => PT + (hi - v) / (hi - lo) * (H - VOL - PT - PB);
+    let g = "";
+    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4;
+      g += `<line x1="0" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(110,160,255,.08)"/><text x="${W - PR + 5}" y="${y(v) + 3}" fill="#5d6d92" font-size="10" font-family="JetBrains Mono, monospace">${fmt(v, 0)}</text>`; }
+    [[0, "09:15"], [9, "10:00"], [27, "11:30"], [45, "13:00"], [63, "14:30"]].forEach(([i, t]) => g += `<text x="${i ? x(i) : 2}" y="${H - 4}" fill="#5d6d92" font-size="10" text-anchor="${i ? "middle" : "start"}">${t}</text>`);
+    [["PDH", d.pdh], ["ORH", d.orh], ["ORL", d.orl]].forEach(([k, v]) => { if (v < lo || v > hi) return;
+      g += `<line x1="0" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}" stroke="#5d6d92" stroke-dasharray="2 5"/><text x="4" y="${y(v) - 3}" fill="#5d6d92" font-size="9">${k}</text>`; });
+    g += `<rect x="${x(now) + cw / 2}" y="${PT}" width="${Math.max(0, W - PR - x(now) - cw / 2)}" height="${H - PT - PB}" fill="rgba(6,10,20,.55)"/>`;
+    const vmax = Math.max(...d.v);
+    for (let i = 0; i <= now; i++) {
+      const up = d.c[i] >= d.o[i], col = up ? "#22d3a6" : "#ff4d7d", hh = d.v[i] / vmax * (VOL - 6);
+      g += `<rect x="${x(i) - cw * .33}" y="${H - PB - hh}" width="${Math.max(1, cw * .66)}" height="${hh}" fill="${col}" opacity=".25"/>`;
+      g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(d.h[i])}" y2="${y(d.l[i])}" stroke="${col}"/><rect x="${x(i) - cw * .32}" y="${Math.min(y(d.o[i]), y(d.c[i]))}" width="${Math.max(1, cw * .64)}" height="${Math.max(1, Math.abs(y(d.o[i]) - y(d.c[i])))}" rx="1" fill="${col}"/>`;
+    }
+    g += `<polyline points="${d.vw.slice(0, now + 1).map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="#fbbf24" stroke-width="1.6"/>`;
+    d.signals.filter(s => S.use.includes(s.setup) && s.i <= now).forEach(s => {
+      const yy = s.side > 0 ? y(d.l[s.i]) + 12 : y(d.h[s.i]) - 12;
+      g += `<path d="M${x(s.i)} ${yy - 5} l5 5 -5 5 -5 -5z" fill="#38bdf8"/><text x="${x(s.i)}" y="${s.side > 0 ? yy + 17 : yy - 8}" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">${s.setup}</text>`; });
+    tr.forEach(t => {
+      const x0 = x(t.ei), x1 = t.legs.length && !t.rem ? x(t.legs[t.legs.length - 1].i) : x(now);
+      g += `<line x1="${x0}" x2="${x1}" y1="${y(t.sl)}" y2="${y(t.sl)}" stroke="#ff4d7d" stroke-dasharray="5 3"/><line x1="${x0}" x2="${x1}" y1="${y(t.t1)}" y2="${y(t.t1)}" stroke="#22d3a6" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="${x0}" cy="${y(t.spot)}" r="5" fill="none" stroke="#22d3a6" stroke-width="2"/>`;
+      g += `<rect x="${Math.min(x0 + 6, W - PR - 120)}" y="${y(t.spot) - 22}" width="112" height="16" rx="4" fill="#22d3a6"/><text x="${Math.min(x0 + 10, W - PR - 116)}" y="${y(t.spot) - 10}" fill="#04111f" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${t.K} ${t.type} @ ${fmt(t.ep, 1)}</text>`;
+      t.legs.forEach(gl => g += `<circle cx="${x(gl.i)}" cy="${y(d.c[gl.i])}" r="4" fill="${gl.why.startsWith("T") ? "#22d3a6" : gl.why === "SL" ? "#ff4d7d" : "#8b9bbd"}" stroke="#04111f" stroke-width="1.5"/>`);
+    });
+    g += `<line x1="${x(now)}" x2="${x(now)}" y1="${PT}" y2="${H - PB}" stroke="#38bdf8" stroke-width="1" opacity=".7"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.name} 5-min chart">${g}</svg>`;
+  }
+
+  render();
+  addEventListener("resize", () => render());
+})();
+</script>
+
+</body></html>

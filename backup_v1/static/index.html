@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Day Scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l7 7-7 7-7-7z%22 fill=%22%23f2b33d%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">◆</span>
+    <div><b>NSE Day Scanner</b><small>fakta scanner · order nahi</small></div>
+  </div>
+  <div class="tickers" id="tickers"></div>
+  <div class="status">
+    <span class="badge" id="market">…</span>
+    <span class="meta" id="datatime">Data —</span>
+    <button id="rescan" title="Aatach scan kara">↻ Scan</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="live">Live Setups</button>
+  <button class="tab" data-tab="pre">Pre-market Watchlist</button>
+  <button class="tab" data-tab="report">Report / Journal</button>
+  <span class="spacer"></span>
+  <span class="meta" id="scaninfo"></span>
+</nav>
+
+<main>
+  <!-- LIVE -->
+  <section class="view active" id="view-live">
+    <aside class="filters">
+      <h3>Filters</h3>
+      <label class="lbl">Setup</label>
+      <div class="chips" id="f-setups"></div>
+      <label class="lbl">Disha</label>
+      <div class="seg" id="f-side">
+        <button data-v="0" class="on">Sagle</button><button data-v="1">BUY ▲</button><button data-v="-1">SELL ▼</button>
+      </div>
+      <label class="lbl">Min score <b id="f-score-v">60</b></label>
+      <input type="range" id="f-score" min="0" max="100" step="5" value="60">
+      <label class="lbl">Sector</label>
+      <select id="f-sector"><option value="">Sagle sectors</option></select>
+      <label class="check"><input type="checkbox" id="f-fresh"> Fakta FRESH (shevatche 15 min)</label>
+      <label class="check"><input type="checkbox" id="f-open"> Fakta chalu (T1/SL na zalele)</label>
+
+      <h3>Trade plan ganit</h3>
+      <label class="lbl">Capital (₹)</label>
+      <input type="number" id="f-capital" min="1000" step="1000" value="100000">
+      <label class="lbl">Risk / trade (%)</label>
+      <input type="number" id="f-risk" min="0.1" max="5" step="0.1" value="1">
+      <label class="check"><input type="checkbox" id="f-notify"> Alert la avaaj + notification</label>
+      <p class="note">Data ~15 min ushirane yeto. Ha scanner shikanyasathi ani tapasnyasathi ahe, buy/sell salla nahi.</p>
+    </aside>
+
+    <div class="center">
+      <div class="panel">
+        <div class="panel-h">
+          <h2>Top setups <span class="count" id="count">0</span></h2>
+          <span class="meta">Score = Trend 25 · Volume 20 · RS vs Nifty 20 · Setup 20 · Room 15</span>
+        </div>
+        <div class="tablewrap">
+          <table class="grid" id="sig-table">
+            <thead><tr>
+              <th>Vel</th><th>Stock</th><th>Setup</th><th class="num">Score</th>
+              <th class="num">Entry</th><th class="num">SL</th><th class="num">T1</th>
+              <th class="num">Room</th><th class="num">RVOL</th><th class="num">Aata</th><th>Nikal</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="empty" id="sig-empty">Scan chalu ahe…</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>Sector heatmap</h2><span class="meta" id="breadth"></span></div>
+        <div class="heat" id="heat"></div>
+      </div>
+    </div>
+
+    <aside class="detail" id="detail">
+      <div class="empty big">← Table madhla setup nivda</div>
+    </aside>
+  </section>
+
+  <!-- PRE-MARKET -->
+  <section class="view" id="view-pre">
+    <div class="panel wide">
+      <div class="panel-h">
+        <h2>Aajchi watchlist</h2>
+        <span class="meta">Gap, NR7, Inside Day, 52-week high/low javal · kalchya daily data varun</span>
+      </div>
+      <div class="tablewrap">
+        <table class="grid" id="pre-table">
+          <thead><tr><th>Stock</th><th>Sector</th><th class="num">Kal close</th><th class="num">PDH</th>
+            <th class="num">PDL</th><th class="num">Open</th><th class="num">Gap</th><th class="num">Aata</th>
+            <th>Karan</th><th class="num">Watch score</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="view" id="view-report">
+    <div class="report" id="report"></div>
+  </section>
+</main>
+
+<footer class="alerts">
+  <b>ALERTS</b>
+  <div class="alert-strip" id="alerts"><span class="meta">Ajun alert nahi</span></div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

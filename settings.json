@@ -1,0 +1,59 @@
+{
+  "live": {
+    "active_broker": "kotak",
+    "stocks_enabled": true,
+    "stock_min_setups": 1,
+    "stock_setups": [
+      "ORB",
+      "PDH",
+      "VWAP",
+      "FLAG"
+    ],
+    "stock_min_score": 60,
+    "stock_risk_pct": 1.0,
+    "options_enabled": true,
+    "opt_min_setups": 1,
+    "opt_setups": [
+      "FLAG"
+    ],
+    "option_indices": [
+      "NIFTY",
+      "BANKNIFTY"
+    ],
+    "strike_shift": 0,
+    "opt_risk_pct": 5.0,
+    "opt_max_lots": 10,
+    "opt_max_trades": 2,
+    "opt_daily_loss": 3000.0
+  },
+  "backtest": {
+    "active_broker": "kotak",
+    "stocks_enabled": true,
+    "stock_min_setups": 1,
+    "stock_setups": [
+      "ORB",
+      "PDH",
+      "VWAP",
+      "FLAG"
+    ],
+    "stock_min_score": 60,
+    "stock_risk_pct": 1.0,
+    "options_enabled": true,
+    "opt_min_setups": 1,
+    "opt_setups": [
+      "ORB",
+      "PDH",
+      "VWAP",
+      "FLAG"
+    ],
+    "option_indices": [
+      "NIFTY",
+      "BANKNIFTY"
+    ],
+    "strike_shift": 0,
+    "opt_risk_pct": 5.0,
+    "opt_max_lots": 10,
+    "opt_max_trades": 3,
+    "opt_daily_loss": 3000.0
+  }
+}

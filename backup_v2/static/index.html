@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indra NSE Scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l7 7-7 7-7-7z%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><span></span></div>
+    <div><b>INDRA <i>NSE</i></b><small>scanner · paper trading · order nahi</small></div>
+  </div>
+  <div class="tickers" id="tickers"></div>
+  <div class="pulse" id="pulse" title="Advance / Decline"></div>
+  <div class="status">
+    <span class="badge" id="market">…</span>
+    <span class="meta" id="datatime">Data —</span>
+    <button class="btn glow" id="rescan" title="Aatach scan kara">↻ Scan</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="cc"><span>◈</span> Command Center</button>
+  <button class="tab" data-tab="desk"><span>◧</span> Paper Desk</button>
+  <button class="tab" data-tab="lab"><span>◭</span> Performance Lab</button>
+  <button class="tab" data-tab="pre"><span>◔</span> Pre-market</button>
+  <span class="spacer"></span>
+  <span class="chip-bf" id="bfchip"></span>
+  <span class="meta" id="scaninfo"></span>
+</nav>
+
+<main>
+  <!-- ============ COMMAND CENTER ============ -->
+  <section class="view active" id="view-cc">
+    <aside class="feed glass">
+      <div class="feed-h">
+        <div class="seg" id="f-side"><button data-v="0" class="on">Sagle</button><button data-v="1">BUY</button><button data-v="-1">SELL</button></div>
+        <div class="toggles">
+          <button class="tg" data-k="pass" title="Fakta Risk Guard PASS">PASS</button>
+          <button class="tg" data-k="fresh" title="Shevatche 15 min">FRESH</button>
+          <button class="tg" data-k="conf" title="2 kiva jasta setups">2+ SETUP</button>
+          <button class="tg" data-k="paper" title="Paper trade zalele">PAPER</button>
+        </div>
+        <label class="range"><span>Min score <b id="f-score-v">60</b></span><input type="range" id="f-score" min="0" max="100" step="5" value="60"></label>
+        <div class="feed-count"><b id="count">0</b> calls <span class="meta" id="feedmeta"></span></div>
+      </div>
+      <div class="cards" id="cards"><div class="empty">Scan chalu ahe…</div></div>
+    </aside>
+
+    <div class="stage glass" id="stage"><div class="empty big">◈ Davikadun call nivda</div></div>
+
+    <aside class="side" id="side"></aside>
+  </section>
+
+  <!-- ============ PAPER DESK ============ -->
+  <section class="view" id="view-desk">
+    <div class="desk">
+      <div class="kpis" id="desk-kpis"></div>
+      <div class="glass panel">
+        <div class="panel-h"><h2>Aajche paper trades</h2><span class="meta" id="desk-meta"></span></div>
+        <div class="tablewrap"><table class="grid" id="desk-table"><thead><tr>
+          <th>STOCK</th><th>CALL</th><th class="num">SCORE</th><th class="num">ENTRY</th><th class="num">SL</th>
+          <th class="num">T1 / T2</th><th class="num">QTY</th><th>EXIT</th><th class="num">KHARCH</th>
+          <th class="num">NET ₹</th><th class="num">R</th><th>NIKAL</th>
+        </tr></thead><tbody></tbody></table></div>
+        <div class="empty" id="desk-empty" style="display:none">Aaj ajun paper trade nahi.</div>
+      </div>
+      <div class="glass panel">
+        <div class="panel-h"><h2>Paper trading niyam</h2><span class="meta">scanner/config.py madhe badla</span></div>
+        <ul class="rules" id="rules"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERFORMANCE LAB ============ -->
+  <section class="view" id="view-lab">
+    <div class="lab">
+      <div class="lab-bar">
+        <div class="seg" id="lab-mode">
+          <button data-v="backtest" class="on">Backtest (60 divas)</button>
+          <button data-v="live">Live</button>
+          <button data-v="all">Sagle</button>
+        </div>
+        <span class="spacer"></span>
+        <span class="meta" id="lab-bf"></span>
+        <button class="btn ghost" id="lab-rerun">⟳ Backtest punha chalva</button>
+        <a class="btn ghost" id="lab-csv" href="/api/journal.csv?mode=backtest" download>↓ Journal CSV</a>
+      </div>
+
+      <div class="kpis" id="lab-kpis"></div>
+
+      <div class="lab-charts">
+        <div class="glass panel">
+          <div class="panel-h"><h2>Equity curve <span class="meta">(net ₹, kharch vajaa)</span></h2><span class="meta" id="eq-meta"></span></div>
+          <div id="eq-chart"></div>
+          <div id="dd-chart"></div>
+        </div>
+        <div class="lab-right">
+          <div class="glass panel">
+            <div class="panel-h"><h2>Roj cha P&amp;L</h2><span class="meta" id="daily-meta"></span></div>
+            <div id="daily-chart"></div>
+          </div>
+          <div class="glass panel">
+            <div class="panel-h"><h2>Ka trade zala nahi?</h2></div>
+            <div id="blocked"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-h"><h2>Calls analysis <span class="meta">sagle calls (paper zale asot va nasot), first-trigger, kharch nahi</span></h2></div>
+        <div class="calls-an" id="calls-an"></div>
+      </div>
+
+      <div class="breakdown" id="lab-by"></div>
+
+      <div class="glass panel">
+        <div class="panel-h">
+          <h2>Trades log</h2>
+          <span class="spacer"></span>
+          <input type="search" id="lab-search" class="search" placeholder="Symbol / setup / date…">
+          <span class="meta" id="lab-count"></span>
+        </div>
+        <div class="tablewrap"><table class="grid" id="lab-table"><thead><tr>
+          <th>DATE</th><th>STOCK</th><th>CALL</th><th class="num">SCORE</th><th class="num">ENTRY</th><th class="num">SL</th>
+          <th>EXIT</th><th class="num">MC T1</th><th class="num">NET ₹</th><th class="num">R</th><th class="num">MFE / MAE</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRE-MARKET ============ -->
+  <section class="view" id="view-pre">
+    <div class="glass panel">
+      <div class="panel-h"><h2>Pre-market &amp; Gap watchlist</h2><span class="meta">NR7 · Inside Day · 52W High/Low · Gap</span></div>
+      <div class="tablewrap"><table class="grid" id="pre-table"><thead><tr>
+        <th>STOCK</th><th>SECTOR</th><th class="num">PDC</th><th class="num">PDH</th><th class="num">PDL</th>
+        <th class="num">OPEN</th><th class="num">GAP</th><th class="num">CHALU</th><th>TAGS</th><th class="num">SCORE</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="alerts-bar">
+  <span class="al-lbl">● ALERTS</span>
+  <div class="al-list" id="alerts"></div>
+  <label class="al-tog"><input type="checkbox" id="f-notify"> avaaj</label>
+</footer>
+
+<div class="tip" id="tip"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

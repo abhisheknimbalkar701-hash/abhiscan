@@ -1,0 +1,1 @@
+trade_id,date,mode,index,rule,setups,side,opt_type,strike,expiry,dte,signal_time,entry_time,spot_entry,sl_index,t1_index,t2_index,iv,entry_prem,sl_prem,t1_prem,t2_prem,t1_hit,lots,qty,risk_amt,exit_time,exit_reason,legs,avg_exit_prem,ltp,status,result,gross_pnl,charges,net_pnl,r_multiple,prem_ret_pct,mfe_r,premium_source
