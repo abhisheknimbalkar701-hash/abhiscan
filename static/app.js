@@ -1,4 +1,4 @@
-// INDRA NSE - scanner + paper trading dashboard. Nothing here sends orders to a broker.
+// TRADE NSE - scanner + paper trading dashboard. Nothing here sends orders to a broker.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const fmt = (x, d = 2) => (x == null || x === "" || isNaN(x)) ? "—" : Number(x).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -774,7 +774,7 @@ function downloadCalCSV() {
   const csv = [cols.join(","), ...rows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = `indra_calendar_${prefix}_${CAL.mode}.csv`;
+  a.download = `trade_nse_calendar_${prefix}_${CAL.mode}.csv`;
   a.click();
 }
 

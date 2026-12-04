@@ -1,4 +1,4 @@
-# INDRA NSE Scanner v3 (scanner + paper trading: stocks + NIFTY/BANK NIFTY options)
+# TRADE NSE Scanner v3 (scanner + paper trading: stocks + NIFTY/BANK NIFTY options)
 
 **Nothing is ever sent to a broker.** All trades are paper (simulated) and saved in the journal.
 

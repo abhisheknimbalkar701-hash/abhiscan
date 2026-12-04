@@ -179,7 +179,7 @@ def api_journal_csv():
     return Response(
         scanner.journal_csv(mode, book),
         mimetype="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=indra_{book}_{mode}.csv"},
+        headers={"Content-Disposition": f"attachment; filename=trade_nse_{book}_{mode}.csv"},
     )
 
 

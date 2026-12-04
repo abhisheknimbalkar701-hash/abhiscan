@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0"
-title INDRA NSE Scanner v3.1
+title TRADE NSE Scanner v4
 set OPENBLAS_NUM_THREADS=1
 echo Checking packages...
 python -m pip install -q -r requirements.txt
